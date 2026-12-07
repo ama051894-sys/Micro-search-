@@ -1,0 +1,425 @@
+
+import os
+import re
+import webbrowser
+
+# ==========================================
+# MICRO SEARCH
+# Search. Learn. Study Smarter.
+# ==========================================
+
+class MicroSearchApp:
+
+    def __init__(self):
+
+        # APP BRANDING
+        self.app_name = "Micro Search"
+        self.tagline = "Search. Learn. Study Smarter."
+
+        # SUPPORTED LANGUAGES
+        self.supported_languages = [
+            "English",
+            "German",
+            "French",
+            "Spanish",
+            "Chinese",
+            "Amharic"
+        ]
+
+        self.selected_language = "English"
+
+        # USER SETTINGS
+        self.theme = {
+            "color": "Purple",
+            "wallpaper": None
+        }
+
+        self.pdf_text = ""
+        self.pdf_title = ""
+
+    # ======================================
+    # 1. CREATE APP LOGO
+    # ======================================
+
+    def create_logo(self):
+
+        svg = """ 
+        <svg xmlns="http://www.w3.org/2000/svg"
+        width="700" height="300">
+
+        <rect width="100%" height="100%"
+        rx="25" fill="#F4E8FF"/>
+
+        <circle cx="130" cy="125" r="65"
+        fill="#30105E"/>
+
+        <circle cx="120" cy="115" r="35"
+        fill="none" stroke="#FFFFFF"
+        stroke-width="8"/>
+
+        <path d="M145 140 L180 175"
+        stroke="#E69BEF" stroke-width="12"
+        stroke-linecap="round"/>
+
+        <path d="M85 75 L130 55 L175 75
+        L130 95 Z" fill="#E69BEF"/>
+
+        <text x="220" y="120"
+        font-size="48" font-weight="bold"
+        fill="#30105E">Micro Search</text>
+
+        <text x="222" y="165"
+        font-size="20" fill="#9B55C9">
+        Search. Learn. Study Smarter.
+        </text>
+
+        </svg>
+        """
+
+        with open("micro_search_logo.svg", "w") as file:
+            file.write(svg)
+
+        print("Logo created successfully!")
+        print("File: micro_search_logo.svg")
+
+    # ======================================
+    # 2. LANGUAGE SETTINGS
+    # ======================================
+
+    def choose_language(self):
+
+        print("\nSUPPORTED LANGUAGES")
+
+        for number, language in enumerate(
+            self.supported_languages, 1
+        ):
+            print(number, language)
+
+        try:
+            choice = int(input("Choose a language: "))
+
+            if 1 <= choice <= len(self.supported_languages):
+                self.selected_language = (
+                    self.supported_languages[choice - 1]
+                )
+
+                print("Language changed to:",
+                      self.selected_language)
+
+            else:
+                print("Invalid language selection.")
+
+        except ValueError:
+            print("Please enter a number.")
+
+    # ======================================
+    # 3. HOME SCREEN CUSTOMIZATION
+    # ======================================
+
+    def customize_home(self):
+
+        print("\nHOME CUSTOMIZATION")
+        print("1. Purple")
+        print("2. Pink")
+        print("3. Blue")
+        print("4. Lavender")
+        print("5. White")
+
+        colors = {
+            "1": "Purple",
+            "2": "Pink",
+            "3": "Blue",
+            "4": "Lavender",
+            "5": "White"
+        }
+
+        choice = input("Choose your theme: ")
+
+        if choice in colors:
+            self.theme["color"] = colors[choice]
+            print("Theme changed successfully!")
+
+        else:
+            print("Invalid choice.")
+
+        wallpaper = input(
+            "Enter wallpaper image path (or press Enter to skip): "
+        )
+
+        if wallpaper:
+            if os.path.isfile(wallpaper):
+                self.theme["wallpaper"] = wallpaper
+                print("Wallpaper saved!")
+            else:
+                print("Image file not found.")
+
+    # ======================================
+    # 4. AI TEACHER MODES
+    # ======================================
+
+    def ai_teacher(self):
+
+        print("\nAI TEACHER")
+        print("1. Soft Teacher")
+        print("2. Strict Teacher")
+
+        mode = input("Choose teacher mode: ")
+
+        subject = input("Enter your subject: ")
+
+        if mode == "1":
+
+            print("\nSOFT TEACHER")
+            print("Subject:", subject)
+            print("Learn at your own pace.")
+            print("Ask questions and review concepts.")
+            print("Take breaks whenever needed.")
+
+        elif mode == "2":
+
+            print("\nSTRICT TEACHER")
+            print("Subject:", subject)
+
+            print("CLASSWORK:")
+            print("Study the fundamentals of", subject)
+
+            print("HOMEWORK:")
+            print("Complete 15 practice questions.")
+
+            print("ASSIGNMENT:")
+            print("Create a project about", subject)
+
+        else:
+            print("Invalid teacher mode.")
+
+    # ======================================
+    # 5. MICRO VIDEO SEARCH
+    # ======================================
+
+    def search_micro_videos(self):
+
+        print("\nMICRO VIDEO SEARCH")
+
+        query = input(
+            "What small topic do you want to learn? "
+        )
+
+        if not query.strip():
+            print("Please enter a topic.")
+            return
+
+        formatted_query = query.strip()
+
+        urls = {
+            "YouTube":
+            "https://www.youtube.com/results?search_query="
+            + formatted_query.replace(" ", "+"),
+
+            "TikTok":
+            "https://www.tiktok.com/search?q="
+            + formatted_query.replace(" ", "%20"),
+
+            "Google":
+            "https://www.google.com/search?q="
+            + formatted_query.replace(" ", "+")
+            + "+educational+videos"
+        }
+
+        print("\nSEARCH RESULTS")
+
+        for platform, url in urls.items():
+            print(platform, ":", url)
+
+        print("\nOpening YouTube search...")
+
+        webbrowser.open(urls["YouTube"])
+
+    # ======================================
+    # 6. PDF STUDY ASSISTANT
+    # ======================================
+
+    def upload_pdf(self):
+
+        print("\nPDF STUDY ASSISTANT")
+
+        try:
+            from pypdf import PdfReader
+
+        except ImportError:
+            print("PDF library is missing.")
+            print("Install it using:")
+            print("pip install pypdf")
+            return
+
+        path = input("Enter your PDF file path: ")
+
+        if not os.path.isfile(path):
+            print("PDF file not found.")
+            return
+
+        try:
+            reader = PdfReader(path)
+
+            self.pdf_text = ""
+
+            for page in reader.pages:
+                self.pdf_text += (
+                    page.extract_text() or ""
+                ) + "\n"
+
+            self.pdf_title = os.path.basename(path)
+
+            if not self.pdf_text.strip():
+                print("No readable text found in this PDF.")
+                return
+
+            print("PDF uploaded successfully!")
+            print("Pages:", len(reader.pages))
+
+            self.generate_notes()
+
+            self.generate_flashcards()
+
+        except Exception as error:
+            print("Could not read PDF:", error)
+
+    # ======================================
+    # 7. GENERATE SHORT NOTES
+    # ======================================
+
+    def generate_notes(self):
+
+        if not self.pdf_text.strip():
+            print("Upload a PDF first.")
+            return
+
+        sentences = re.split(
+            r'(?<=[.!?])\s+',
+            self.pdf_text
+        )
+
+        notes = [
+            sentence.strip()
+            for sentence in sentences
+            if len(sentence.strip()) > 30
+        ]
+
+        print("\nSHORT STUDY NOTES")
+
+        for number, note in enumerate(notes[:15], 1):
+            print(f"{number}. {note}")
+
+        with open("micro_search_notes.txt", "w",
+                  encoding="utf-8") as file:
+
+            file.write("MICRO SEARCH STUDY NOTES\n\n")
+
+            for number, note in enumerate(notes[:15], 1):
+                file.write(f"{number}. {note}\n\n")
+
+        print("\nNotes saved successfully!")
+
+    # ======================================
+    # 8. GENERATE FLASHCARDS
+    # ======================================
+
+    def generate_flashcards(self):
+
+        if not self.pdf_text.strip():
+            print("Upload a PDF first.")
+            return
+
+        sentences = re.split(
+            r'(?<=[.!?])\s+',
+            self.pdf_text
+        )
+
+        flashcards = [
+            sentence.strip()
+            for sentence in sentences
+            if len(sentence.strip()) > 30
+        ]
+
+        print("\nFLASHCARDS")
+
+        for number, sentence in enumerate(flashcards[:10], 1):
+
+            print("\nCARD", number)
+            print("QUESTION: What does this passage explain?")
+            print("ANSWER:", sentence)
+
+        with open("micro_search_flashcards.txt", "w",
+                  encoding="utf-8") as file:
+
+            file.write("MICRO SEARCH FLASHCARDS\n\n")
+
+            for number, sentence in enumerate(
+                flashcards[:10], 1
+            ):
+
+                file.write(f"CARD {number}\n")
+                file.write("QUESTION: What does this passage explain?\n")
+                file.write("ANSWER: " + sentence + "\n\n")
+
+        print("\nFlashcards saved successfully!")
+
+    # ======================================
+    # 9. MAIN APP MENU
+    # ======================================
+
+    def run(self):
+
+        print("\n" + "=" * 40)
+        print("WELCOME TO MICRO SEARCH")
+        print(self.tagline)
+        print("=" * 40)
+
+        while True:
+
+            print("\nMAIN MENU")
+            print("1. Choose Language")
+            print("2. Customize Home Screen")
+            print("3. AI Teacher")
+            print("4. Micro Video Search")
+            print("5. PDF Study Assistant")
+            print("6. Create App Logo")
+            print("7. Exit")
+
+            choice = input("\nChoose an option: ")
+
+            if choice == "1":
+                self.choose_language()
+
+            elif choice == "2":
+                self.customize_home()
+
+            elif choice == "3":
+                self.ai_teacher()
+
+            elif choice == "4":
+                self.search_micro_videos()
+
+            elif choice == "5":
+                self.upload_pdf()
+
+            elif choice == "6":
+                self.create_logo()
+
+            elif choice == "7":
+                print("Thank you for using Micro Search!")
+                break
+
+            else:
+                print("Invalid option. Try again.")
+
+
+# ==========================================
+# START THE APPLICATION
+# ==========================================
+
+if __name__ == "__main__":
+
+    app = MicroSearchApp()
+
+    app.run()
+		
